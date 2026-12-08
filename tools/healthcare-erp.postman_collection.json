@@ -1,0 +1,52 @@
+{
+  "info": {
+    "name": "Healthcare ERP - Patients",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      { "key": "username", "value": "admin", "type": "string" },
+      { "key": "password", "value": "admin-dev-password", "type": "string" }
+    ]
+  },
+  "variable": [{ "key": "baseUrl", "value": "http://localhost:8080/api/v1" }],
+  "item": [
+    {
+      "name": "List patients",
+      "request": { "method": "GET", "url": "{{baseUrl}}/patients" }
+    },
+    {
+      "name": "Get patient",
+      "request": { "method": "GET", "url": "{{baseUrl}}/patients/1" }
+    },
+    {
+      "name": "Create patient",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/patients",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"Ada\",\n  \"lastName\": \"Lovelace\",\n  \"dateOfBirth\": \"1985-12-10\",\n  \"medicalRecordNumber\": \"MRN-0001\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Update patient",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/patients/1",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"Ada\",\n  \"lastName\": \"King\",\n  \"dateOfBirth\": \"1985-12-10\",\n  \"medicalRecordNumber\": \"MRN-0001\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Delete patient (admin only)",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/patients/1" }
+    }
+  ]
+}

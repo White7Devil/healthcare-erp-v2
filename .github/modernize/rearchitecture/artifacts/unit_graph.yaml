@@ -1,0 +1,107 @@
+units:
+  - name: dashboard-page
+    trigger: page
+    trigger_detail: "React Router index route /"
+    source_anchors:
+      - path: frontend/src/pages/Dashboard.tsx
+        line: 4
+    exported_signature:
+      - method: "JSX.Element Dashboard()"
+        source_loc: "frontend/src/pages/Dashboard.tsx:4"
+        stability: must_preserve
+    dynamic_entrypoints: []
+    depends_on:
+      - unit: patient-api
+        via: "GET /api/v1/patients"
+    shared_refs:
+      - module: frontend-route-shell
+        used_fields: [Dashboard, PatientRegistry, AppLayout]
+      - module: patient-fetch-hook
+        used_fields: [useFetchPatients, patients, isLoading, error]
+      - module: patient-api-client
+        used_fields: [request, ApiError, UserRole, Patient]
+      - module: patient-service-client
+        used_fields: [getAll]
+
+  - name: patient-registry-page
+    trigger: page
+    trigger_detail: "React Router route /patients"
+    source_anchors:
+      - path: frontend/src/pages/PatientRegistry.tsx
+        line: 7
+      - path: frontend/src/components/PatientForm.tsx
+        line: 11
+    exported_signature:
+      - method: "React.FC PatientRegistry()"
+        source_loc: "frontend/src/pages/PatientRegistry.tsx:7"
+        stability: must_preserve
+      - method: "React.FC PatientForm({onPatientAdded, currentRole})"
+        source_loc: "frontend/src/components/PatientForm.tsx:11"
+        stability: must_preserve
+    dynamic_entrypoints: []
+    depends_on:
+      - unit: patient-api
+        via: "GET/POST /api/v1/patients and DELETE /api/v1/patients/{id}"
+    shared_refs:
+      - module: frontend-route-shell
+        used_fields: [Dashboard, PatientRegistry, AppLayout]
+      - module: patient-fetch-hook
+        used_fields: [useFetchPatients, patients, isLoading, error, refetch]
+      - module: patient-api-client
+        used_fields: [request, ApiError, UserRole, Patient]
+      - module: patient-service-client
+        used_fields: [getAll, create, delete]
+
+  - name: patient-api
+    trigger: api
+    trigger_detail: "Spring MVC resource surface: GET/POST /api/v1/patients, GET/PUT /api/v1/patients/{id}, and DELETE /api/v1/patients/{id}"
+    source_anchors:
+      - path: backend/src/main/java/com/healthcare/erp/HealthcareErpApplication.java
+        line: 6
+      - path: backend/src/main/java/com/healthcare/erp/patient/controller/PatientController.java
+        line: 14
+      - path: backend/src/main/java/com/healthcare/erp/patient/dto/PatientCreateDTO.java
+        line: 8
+      - path: backend/src/main/java/com/healthcare/erp/patient/dto/PatientResponseDTO.java
+        line: 9
+      - path: backend/src/main/java/com/healthcare/erp/patient/entity/PatientEntity.java
+        line: 6
+      - path: backend/src/main/java/com/healthcare/erp/patient/entity/AuditLog.java
+        line: 6
+      - path: backend/src/main/java/com/healthcare/erp/patient/exception/GlobalExceptionHandler.java
+        line: 15
+      - path: backend/src/main/java/com/healthcare/erp/patient/exception/DuplicateResourceException.java
+        line: 3
+      - path: backend/src/main/java/com/healthcare/erp/patient/exception/ResourceNotFoundException.java
+        line: 3
+      - path: backend/src/main/java/com/healthcare/erp/patient/mapper/PatientMapper.java
+        line: 7
+      - path: backend/src/main/java/com/healthcare/erp/patient/mapper/config/SecurityConfig.java
+        line: 24
+      - path: backend/src/main/java/com/healthcare/erp/patient/repository/AuditLogRepository.java
+        line: 8
+      - path: backend/src/main/java/com/healthcare/erp/patient/repository/PatientRepository.java
+        line: 8
+      - path: backend/src/main/java/com/healthcare/erp/patient/service/PatientService.java
+        line: 18
+      - path: backend/src/main/resources/application.properties
+        line: 1
+    exported_signature:
+      - method: "ResponseEntity<List<PatientResponseDTO>> PatientController.getAllPatients()"
+        source_loc: "backend/src/main/java/com/healthcare/erp/patient/controller/PatientController.java:25"
+        stability: must_preserve
+      - method: "ResponseEntity<PatientResponseDTO> PatientController.createPatient(PatientCreateDTO)"
+        source_loc: "backend/src/main/java/com/healthcare/erp/patient/controller/PatientController.java:30"
+        stability: must_preserve
+      - method: "ResponseEntity<Void> PatientController.deletePatient(Long)"
+        source_loc: "backend/src/main/java/com/healthcare/erp/patient/controller/PatientController.java:35"
+        stability: must_preserve
+    dynamic_entrypoints:
+      - target: "com.healthcare.erp.HealthcareErpApplication"
+        mechanism: annotation-scan
+        source_loc: "backend/src/main/java/com/healthcare/erp/HealthcareErpApplication.java:6"
+      - target: "com.healthcare.erp.patient.controller.PatientController"
+        mechanism: annotation-scan
+        source_loc: "backend/src/main/java/com/healthcare/erp/patient/controller/PatientController.java:13"
+    depends_on: []
+    shared_refs: []

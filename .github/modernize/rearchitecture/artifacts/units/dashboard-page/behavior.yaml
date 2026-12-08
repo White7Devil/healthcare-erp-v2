@@ -1,0 +1,27 @@
+unit: dashboard-page
+side_effects:
+  - source_loc: "frontend/src/hooks/useFetchPatients.ts:24"
+    effect: "Loads the patient collection from the API when the dashboard mounts; no patient mutation is performed by this page."
+    must_preserve: true
+branches:
+  - source_loc: "frontend/src/pages/Dashboard.tsx:10"
+    condition: "Patient request is loading, has an error, or has completed"
+    behavior: "Display an ellipsis while loading, 'Unavailable' on error, otherwise display the patient count."
+    must_preserve: true
+  - source_loc: "frontend/src/pages/Dashboard.tsx:13"
+    condition: "User activates the registry link"
+    behavior: "Navigate to /patients."
+    must_preserve: true
+error_paths:
+  - source_loc: "frontend/src/hooks/useFetchPatients.ts:16"
+    trigger: "Patient collection request rejects"
+    outcome: "Store the ApiError message, Error message, or generic unexpected-fetch message; dashboard displays 'Unavailable'."
+    contract: "No page navigation; user can open the registry route."
+    must_preserve: true
+concurrency:
+  model: event-loop
+  tx_boundary:
+    source_loc: "frontend/src/hooks/useFetchPatients.ts:22"
+    scope: "One asynchronous GET request updates local patients/loading/error state."
+    isolation: "Not applicable; client-side state."
+    must_preserve: true

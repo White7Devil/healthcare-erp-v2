@@ -1,0 +1,85 @@
+contracts:
+  - name: list-patients
+    unit: patient-api
+    type: rest
+    stability: must_preserve
+    source_loc: "backend/src/main/java/com/healthcare/erp/patient/controller/PatientController.java:24"
+    contract:
+      method: "GET"
+      path: "/api/v1/patients"
+      request: "No request body"
+      response: "200 JSON array of PatientResponseDTO {id, firstName, lastName, dateOfBirth, medicalRecordNumber}"
+      error: "Authentication/authorization errors; unexpected server errors use generic RFC 7807 ProblemDetail"
+      auth: "HTTP Basic; CLERK or ADMIN role"
+    target_contract:
+      method: "GET /api/v1/patients -> 200 PatientResponseDTO[]"
+      notes: "Current REST shape recorded as the contract; no target migration was requested."
+    semantic_divergence: []
+
+  - name: create-patient
+    unit: patient-api
+    type: rest
+    stability: must_preserve
+    source_loc: "backend/src/main/java/com/healthcare/erp/patient/controller/PatientController.java:29"
+    contract:
+      method: "POST"
+      path: "/api/v1/patients"
+      request: "JSON with firstName, lastName, dateOfBirth, medicalRecordNumber; backend DTO also declares an id component, which the create service does not use"
+      response: "201 JSON PatientResponseDTO"
+      error: "Duplicate MRN throws IllegalArgumentException and reaches generic exception handling; no @Valid request validation is wired on this endpoint"
+      auth: "HTTP Basic; CLERK or ADMIN role"
+    target_contract:
+      method: "POST /api/v1/patients -> 201 PatientResponseDTO"
+      notes: "Current REST shape recorded as the contract; no target migration was requested."
+    semantic_divergence: []
+
+  - name: get-patient
+    unit: patient-api
+    type: rest
+    stability: must_preserve
+    source_loc: "backend/src/main/java/com/healthcare/erp/patient/controller/PatientController.java:24"
+    contract:
+      method: "GET"
+      path: "/api/v1/patients/{id}"
+      request: "Path variable id: Long; no request body"
+      response: "200 JSON PatientResponseDTO {id, firstName, lastName, dateOfBirth, medicalRecordNumber}"
+      error: "Missing ID throws IllegalArgumentException and reaches generic exception handling"
+      auth: "HTTP Basic; any authenticated user (current configured users: CLERK or ADMIN)"
+    target_contract:
+      method: "GET /api/v1/patients/{id} -> 200 PatientResponseDTO"
+      notes: "Current REST shape recorded as the contract; no target migration was requested."
+    semantic_divergence: []
+
+  - name: update-patient
+    unit: patient-api
+    type: rest
+    stability: must_preserve
+    source_loc: "backend/src/main/java/com/healthcare/erp/patient/controller/PatientController.java:30"
+    contract:
+      method: "PUT"
+      path: "/api/v1/patients/{id}"
+      request: "PatientCreateDTO JSON with firstName, lastName, dateOfBirth, medicalRecordNumber; DTO also declares an id component which update logic does not use"
+      response: "200 JSON PatientResponseDTO"
+      error: "Missing ID or conflicting MRN throws IllegalArgumentException and reaches generic exception handling"
+      auth: "HTTP Basic; any authenticated user (current configured users: CLERK or ADMIN)"
+    target_contract:
+      method: "PUT /api/v1/patients/{id} -> 200 PatientResponseDTO"
+      notes: "Current REST shape recorded as the contract; no target migration was requested."
+    semantic_divergence: []
+
+  - name: delete-patient
+    unit: patient-api
+    type: rest
+    stability: must_preserve
+    source_loc: "backend/src/main/java/com/healthcare/erp/patient/controller/PatientController.java:34"
+    contract:
+      method: "DELETE"
+      path: "/api/v1/patients/{id}"
+      request: "Path variable id: Long; no request body"
+      response: "204 No Content"
+      error: "Missing ID throws IllegalArgumentException and reaches generic exception handling"
+      auth: "HTTP Basic; ADMIN role"
+    target_contract:
+      method: "DELETE /api/v1/patients/{id} -> 204"
+      notes: "Current REST shape recorded as the contract; no target migration was requested."
+    semantic_divergence: []

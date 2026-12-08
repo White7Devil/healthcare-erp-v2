@@ -1,0 +1,9 @@
+unit: patient-registry-page
+commit: false
+candidate_splits:
+  - id: "frontend/src/pages/PatientRegistry.tsx:28-50"
+    drivers: [concern_split]
+    rationale: "CSV serialization and browser download are embedded in the registry page's role, patient-list, and delete workflows; this is a candidate for a separate export concern."
+    source_slice:
+      file: "frontend/src/pages/PatientRegistry.tsx"
+      lines: [28, 50]

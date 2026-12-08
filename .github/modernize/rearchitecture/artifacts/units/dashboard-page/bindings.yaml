@@ -1,0 +1,21 @@
+unit: dashboard-page
+bindings:
+  - type: route-declaration
+    name: "React Router index route /"
+    source_loc: "frontend/src/App.tsx:10"
+    target: "Dashboard"
+    must_appear_in_target: true
+    notes: "Rendered inside AppLayout."
+  - type: convention
+    name: "React StrictMode and BrowserRouter root"
+    source_loc: "frontend/src/main.tsx:6"
+    target: "App"
+    must_appear_in_target: true
+    notes: "Application root wiring shared across routes."
+runtime_config:
+  - key: "API_BASE"
+    source_loc: "frontend/src/services/apiClient.ts:1"
+    source: code
+    default_value: "http://localhost:8080/api/v1"
+    must_appear_in_target: true
+    notes: "Absolute base URL used by the shared request client."

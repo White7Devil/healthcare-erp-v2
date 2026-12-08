@@ -1,0 +1,27 @@
+unit: patient-registry-page
+bindings:
+  - type: route-declaration
+    name: "React Router route /patients"
+    source_loc: "frontend/src/App.tsx:11"
+    target: "PatientRegistry"
+    must_appear_in_target: true
+    notes: "Rendered inside AppLayout."
+  - type: convention
+    name: "Patient form submit and input event handlers"
+    source_loc: "frontend/src/components/PatientForm.tsx:42"
+    target: "PatientForm"
+    must_appear_in_target: true
+    notes: "Controlled fields; first name, last name, birth date, and MRN are required."
+  - type: convention
+    name: "Role selection, CSV export, refresh, and delete actions"
+    source_loc: "frontend/src/pages/PatientRegistry.tsx:70"
+    target: "PatientRegistry"
+    must_appear_in_target: true
+    notes: "Role selector uses local page state; export uses a browser-created Blob download."
+runtime_config:
+  - key: "API_BASE"
+    source_loc: "frontend/src/services/apiClient.ts:1"
+    source: code
+    default_value: "http://localhost:8080/api/v1"
+    must_appear_in_target: true
+    notes: "Shared request client uses this absolute base URL."

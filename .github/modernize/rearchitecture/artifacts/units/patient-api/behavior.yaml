@@ -1,0 +1,59 @@
+unit: patient-api
+side_effects:
+  - source_loc: "backend/src/main/java/com/healthcare/erp/patient/service/PatientService.java:54"
+    effect: "A successful list request writes a READ_ALL_REGISTRY audit row in a REQUIRES_NEW transaction."
+    must_preserve: true
+  - source_loc: "backend/src/main/java/com/healthcare/erp/patient/service/PatientService.java:70"
+    effect: "A successful create persists a PatientEntity."
+    must_preserve: true
+  - source_loc: "backend/src/main/java/com/healthcare/erp/patient/service/PatientService.java:72"
+    effect: "A successful create writes a CREATE_PATIENT audit row."
+    must_preserve: true
+  - source_loc: "backend/src/main/java/com/healthcare/erp/patient/service/PatientService.java:83"
+    effect: "A successful delete removes the patient."
+    must_preserve: true
+  - source_loc: "backend/src/main/java/com/healthcare/erp/patient/service/PatientService.java:85"
+    effect: "A successful delete writes a DELETE_PATIENT audit row."
+    must_preserve: true
+  - source_loc: "backend/src/main/java/com/healthcare/erp/patient/service/PatientService.java:123"
+    effect: "A successful update persists the modified patient and writes an UPDATE_PATIENT audit row."
+    must_preserve: true
+branches:
+  - source_loc: "backend/src/main/java/com/healthcare/erp/patient/service/PatientService.java:60"
+    condition: "A patient with the submitted MRN already exists"
+    behavior: "Throw IllegalArgumentException before saving the new patient."
+    must_preserve: true
+  - source_loc: "backend/src/main/java/com/healthcare/erp/patient/service/PatientService.java:79"
+    condition: "No patient exists for the requested ID"
+    behavior: "Throw IllegalArgumentException rather than deleting."
+    must_preserve: true
+  - source_loc: "backend/src/main/java/com/healthcare/erp/patient/service/PatientService.java:101"
+    condition: "No patient exists for a GET-by-ID or update request"
+    behavior: "Throw IllegalArgumentException; the generic exception handler returns the unexpected-error response."
+    must_preserve: true
+  - source_loc: "backend/src/main/java/com/healthcare/erp/patient/service/PatientService.java:107"
+    condition: "The updated MRN is already assigned to a different patient"
+    behavior: "Throw IllegalArgumentException before mutating and saving the patient."
+    must_preserve: true
+  - source_loc: "backend/src/main/java/com/healthcare/erp/patient/service/PatientService.java:41"
+    condition: "Audit persistence throws an exception"
+    behavior: "Catch the exception, write a message to standard error, and continue the primary operation."
+    must_preserve: true
+error_paths:
+  - source_loc: "backend/src/main/java/com/healthcare/erp/patient/exception/GlobalExceptionHandler.java:40"
+    trigger: "Unhandled exception, including current IllegalArgumentException paths"
+    outcome: "Log exception server-side and return generic HTTP 500 ProblemDetail."
+    contract: "ProblemDetail detail is 'An unexpected error occurred'; exception detail is not returned."
+    must_preserve: true
+  - source_loc: "backend/src/main/java/com/healthcare/erp/patient/exception/GlobalExceptionHandler.java:29"
+    trigger: "MethodArgumentNotValidException"
+    outcome: "Return HTTP 400 ProblemDetail with field errors."
+    contract: "The handler exists, but PatientController does not currently activate DTO validation with @Valid."
+    must_preserve: true
+concurrency:
+  model: sync
+  tx_boundary:
+    source_loc: "backend/src/main/java/com/healthcare/erp/patient/service/PatientService.java:48"
+    scope: "List, create, and delete service methods each use a transaction; audit inserts run in a separate REQUIRES_NEW transaction."
+    isolation: "Not explicitly configured; Spring/JPA defaults apply."
+    must_preserve: true

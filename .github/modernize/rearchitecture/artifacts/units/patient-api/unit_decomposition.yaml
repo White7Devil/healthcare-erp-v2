@@ -1,0 +1,9 @@
+unit: patient-api
+commit: false
+candidate_splits:
+  - id: "backend/src/main/java/com/healthcare/erp/patient/service/PatientService.java:37-44"
+    drivers: [concern_split]
+    rationale: "Audit persistence is a separate cross-operation concern invoked by list, create, and delete, and uses its own REQUIRES_NEW transaction."
+    source_slice:
+      file: "backend/src/main/java/com/healthcare/erp/patient/service/PatientService.java"
+      lines: [37, 44]

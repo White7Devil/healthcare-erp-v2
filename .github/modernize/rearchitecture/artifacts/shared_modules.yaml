@@ -1,0 +1,70 @@
+modules:
+  - name: frontend-route-shell
+    kind: config
+    source_loc: "frontend/src/App.tsx:6"
+    used_by_units: [dashboard-page, patient-registry-page]
+    fields:
+      - name: Dashboard
+        type: "React page component"
+      - name: PatientRegistry
+        type: "React page component"
+      - name: AppLayout
+        type: "shared route layout"
+    god_class: false
+    split_candidate: false
+    migration_strategy: copy
+    notes: "Single React Router tree and shared shell used by both pages."
+
+  - name: patient-fetch-hook
+    kind: utility
+    source_loc: "frontend/src/hooks/useFetchPatients.ts:5"
+    used_by_units: [dashboard-page, patient-registry-page]
+    fields:
+      - name: useFetchPatients
+        type: "(currentRole: UserRole) -> {patients, isLoading, error, refetch}"
+      - name: patients
+        type: "Patient[]"
+      - name: isLoading
+        type: "boolean"
+      - name: error
+        type: "string | null"
+      - name: refetch
+        type: "() -> void"
+    god_class: false
+    split_candidate: false
+    migration_strategy: copy
+    notes: "Shared page-level hook for loading and refreshing patient data."
+
+  - name: patient-api-client
+    kind: utility
+    source_loc: "frontend/src/services/apiClient.ts:33"
+    used_by_units: [dashboard-page, patient-registry-page]
+    fields:
+      - name: request
+        type: "<T>(path: string, init?: RequestInit, role?: UserRole) -> Promise<T>"
+      - name: ApiError
+        type: "Error subclass with status and fieldErrors"
+      - name: UserRole
+        type: '"clerk" | "admin"'
+      - name: Patient
+        type: "Patient response interface"
+    god_class: false
+    split_candidate: false
+    migration_strategy: copy
+    notes: "Shared HTTP request, role, error, and response typing."
+
+  - name: patient-service-client
+    kind: utility
+    source_loc: "frontend/src/services/patientService.ts:6"
+    used_by_units: [dashboard-page, patient-registry-page]
+    fields:
+      - name: getAll
+        type: "(role: UserRole) -> Promise<Patient[]>"
+      - name: create
+        type: "(input: PatientInput, role: UserRole) -> Promise<Patient>"
+      - name: delete
+        type: "(id: number, role: UserRole) -> Promise<void>"
+    god_class: false
+    split_candidate: false
+    migration_strategy: copy
+    notes: "Shared browser-side patient API methods."

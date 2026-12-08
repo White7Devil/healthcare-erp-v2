@@ -1,0 +1,54 @@
+unit: patient-registry-page
+side_effects:
+  - source_loc: "frontend/src/hooks/useFetchPatients.ts:24"
+    effect: "Fetches and stores patient collection data when the page loads or the selected role changes."
+    must_preserve: true
+  - source_loc: "frontend/src/components/PatientForm.tsx:64"
+    effect: "Submits a new patient to the API; on success clears the form, displays success feedback, and calls onPatientAdded to refresh the list."
+    must_preserve: true
+  - source_loc: "frontend/src/pages/PatientRegistry.tsx:15"
+    effect: "Deletes the selected patient and refreshes the patient list on success."
+    must_preserve: true
+  - source_loc: "frontend/src/pages/PatientRegistry.tsx:28"
+    effect: "Exports the currently loaded patients as a dated CSV download."
+    must_preserve: true
+branches:
+  - source_loc: "frontend/src/pages/PatientRegistry.tsx:70"
+    condition: "User selects Clerk or Admin mode"
+    behavior: "Update currentRole, clear action error, and use that role for subsequent list/create/delete API requests."
+    must_preserve: true
+  - source_loc: "frontend/src/components/PatientForm.tsx:49"
+    condition: "Selected date of birth is later than today"
+    behavior: "Block the request and show a date-specific validation error."
+    must_preserve: true
+  - source_loc: "frontend/src/pages/PatientRegistry.tsx:116"
+    condition: "Patient list is loading, failed, empty, or populated"
+    behavior: "Render loading status, error, empty-state message, or patient table respectively."
+    must_preserve: true
+  - source_loc: "frontend/src/pages/PatientRegistry.tsx:98"
+    condition: "No patients are loaded"
+    behavior: "Disable CSV export."
+    must_preserve: true
+error_paths:
+  - source_loc: "frontend/src/components/PatientForm.tsx:69"
+    trigger: "Create request fails"
+    outcome: "Display the ApiError message and fieldErrors when supplied; otherwise display the Error message or generic fallback."
+    contract: "Form values remain available after a failed request."
+    must_preserve: true
+  - source_loc: "frontend/src/pages/PatientRegistry.tsx:17"
+    trigger: "Delete request fails"
+    outcome: "Display authorization details for ApiError or the Error message; no refresh is performed."
+    contract: "Delete requires backend ADMIN role."
+    must_preserve: true
+  - source_loc: "frontend/src/hooks/useFetchPatients.ts:16"
+    trigger: "List request fails"
+    outcome: "Store the API or network error for display in the page."
+    contract: "Refresh button remains available."
+    must_preserve: true
+concurrency:
+  model: event-loop
+  tx_boundary:
+    source_loc: "frontend/src/components/PatientForm.tsx:62"
+    scope: "Asynchronous form submission toggles isSubmitting and updates form/result state."
+    isolation: "Not applicable; client-side state."
+    must_preserve: true

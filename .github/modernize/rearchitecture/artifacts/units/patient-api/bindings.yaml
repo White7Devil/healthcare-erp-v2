@@ -1,0 +1,63 @@
+unit: patient-api
+bindings:
+  - type: annotation
+    name: "@SpringBootApplication"
+    source_loc: "backend/src/main/java/com/healthcare/erp/HealthcareErpApplication.java:6"
+    target: "HealthcareErpApplication"
+    must_appear_in_target: true
+    notes: "Bootstraps application and component scanning from com.healthcare.erp."
+  - type: route-declaration
+    name: "@RestController @RequestMapping('/api/v1/patients')"
+    source_loc: "backend/src/main/java/com/healthcare/erp/patient/controller/PatientController.java:14"
+    target: "PatientController"
+    must_appear_in_target: true
+    notes: "GET and POST collection routes; DELETE /{id}; CORS origins include localhost:5173 and localhost:5174."
+  - type: di-registration
+    name: "Spring SecurityFilterChain and in-memory UserDetailsService"
+    source_loc: "backend/src/main/java/com/healthcare/erp/patient/mapper/config/SecurityConfig.java:24"
+    target: "SecurityConfig"
+    must_appear_in_target: true
+    notes: "HTTP Basic; clerk/admin roles; GET and POST permit CLERK or ADMIN; DELETE permits ADMIN; CSRF disabled."
+  - type: annotation
+    name: "@Entity / JPA repository scanning"
+    source_loc: "backend/src/main/java/com/healthcare/erp/patient/entity/PatientEntity.java:6"
+    target: "PatientEntity, AuditLog, PatientRepository, AuditLogRepository"
+    must_appear_in_target: true
+    notes: "PostgreSQL persistence with Hibernate schema update."
+runtime_config:
+  - key: "server.port"
+    source_loc: "backend/src/main/resources/application.properties:2"
+    source: properties-file
+    default_value: "8080"
+    must_appear_in_target: true
+    notes: "HTTP server port."
+  - key: "spring.datasource.url"
+    source_loc: "backend/src/main/resources/application.properties:5"
+    source: properties-file
+    default_value: "jdbc:postgresql://localhost:5432/healthcare_erp_v2"
+    must_appear_in_target: true
+    notes: "Differs from the database name in README and docker-compose.yml."
+  - key: "spring.datasource.username"
+    source_loc: "backend/src/main/resources/application.properties:6"
+    source: properties-file
+    default_value: "postgres"
+    must_appear_in_target: true
+    notes: "Differs from the user in README and docker-compose.yml."
+  - key: "spring.jpa.hibernate.ddl-auto"
+    source_loc: "backend/src/main/resources/application.properties:12"
+    source: properties-file
+    default_value: "update"
+    must_appear_in_target: true
+    notes: "Hibernate updates schema from entity mappings."
+  - key: "app.security.clerk-password"
+    source_loc: "backend/src/main/java/com/healthcare/erp/patient/mapper/config/SecurityConfig.java:28"
+    source: properties-file
+    default_value: "Configured in application.properties; value redacted in analysis"
+    must_appear_in_target: true
+    notes: "Password value intentionally not reproduced."
+  - key: "app.security.admin-password"
+    source_loc: "backend/src/main/java/com/healthcare/erp/patient/mapper/config/SecurityConfig.java:31"
+    source: properties-file
+    default_value: "Configured in application.properties; value redacted in analysis"
+    must_appear_in_target: true
+    notes: "Password value intentionally not reproduced."
