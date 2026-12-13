@@ -61,3 +61,24 @@ export async function request<T>(path: string, init: RequestInit = {}, role: Use
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }
+export type AppointmentStatus = 'SCHEDULED' | 'COMPLETED' | 'CANCELLED';
+
+export interface Appointment {
+  id: number;
+  patientId: number;
+  patientName: string;
+  patientMrn: string;
+  doctorName: string;
+  department: string;
+  appointmentDateTime: string;
+  status: AppointmentStatus;
+  notes?: string;
+}
+
+export interface CreateAppointmentInput {
+  patientId: number;
+  doctorName: string;
+  department: string;
+  appointmentDateTime: string;
+  notes?: string;
+}

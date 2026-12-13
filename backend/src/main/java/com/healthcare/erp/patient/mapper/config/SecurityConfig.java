@@ -54,11 +54,18 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        // 1. Clerks and Admins can view and write records
+                        // Patient & Audit rules
+                        .requestMatchers(HttpMethod.GET, "/api/v1/patients/audit-logs").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/v1/patients/**").hasAnyRole("CLERK", "ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/v1/patients/**").hasAnyRole("CLERK", "ADMIN")
-                        // 2. Only Admins can execute delete modifications
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/patients/**").hasAnyRole("CLERK", "ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/patients/**").hasRole("ADMIN")
+
+                        // 🚀 Appointment rules
+                        .requestMatchers(HttpMethod.GET, "/api/v1/appointments/**").hasAnyRole("CLERK", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/appointments/**").hasAnyRole("CLERK", "ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/appointments/**").hasAnyRole("CLERK", "ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/appointments/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .httpBasic(Customizer.withDefaults());
@@ -71,7 +78,7 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
         // Allow connections from your React development server ports
         configuration.setAllowedOrigins(Arrays.asList("http://localhost:5173", "http://localhost:5174"));
-        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "Accept"));
         configuration.setAllowCredentials(true);
 

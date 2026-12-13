@@ -1,19 +1,29 @@
 # Healthcare ERP
 
-Stack: React 19 + TypeScript 5 + Vite + Tailwind 4 | Java 21 + Spring Boot 3.5 + Spring Data JPA + Spring Security 6 | PostgreSQL
+**Stack:** React 19 + TypeScript 5 + Vite + Tailwind CSS 4 | Java 21+ + Spring Boot 3.5 + Spring Data JPA + Spring Security 6 | PostgreSQL
 
-## Run locally
-1. Database + pgAdmin:  `docker compose up -d`
-   - pgAdmin: http://localhost:5050 (dev@healthcare-erp.local / pgadmin_password)
-   - Register server: host `postgres`, port 5432, db `healthcare_erp`, user `erp_user`, password `erp_password`
-2. Backend:   `cd backend && mvn spring-boot:run`
-3. Frontend:  `cd frontend && npm install && npm run dev`   (http://localhost:5173)
-4. Postman:   import `tools/healthcare-erp.postman_collection.json` (Basic auth: admin / admin-dev-password)
+## Key Features
+* **Patient Registry (EMR):** Full CRUD operations with real-time MRN input masking (`MRN-XXXX-X`), future-date validation, inline row editing, live search, column sorting, and filtered CSV report exports.
+* **Clinical Appointments Schedule:** Relational appointment booking linked to registered patients, doctor double-booking conflict detection, status workflows (`SCHEDULED`, `COMPLETED`, `CANCELLED`), and status filtering.
+* **Role-Based Access Control (RBAC):** Spring Security 6 HTTP Basic authentication enforcing `clerk` (read/create/update) and `admin` (full access including delete & audit log inspection) roles, complete with a live UI context switcher.
+* **Compliance Audit Trail & Error Handling:** Automated transactional logging (`audit_logs`) for clinical actions and RFC 7807 `ProblemDetail` validation responses.
 
-Dev users: `clerk` (read/create/update) and `admin` (also delete). Passwords are placeholders in application.properties.
+## Run Locally (Native Windows Setup)
+1. **Database:** Create a PostgreSQL database named `healthcare_erp_v2` (default user `postgres`).
+2. **Backend:**
+   ```bash
+   cd backend
+   mvn spring-boot:run
+   ```
+   *(Runs on `http://localhost:8080`)*
+3. **Frontend:**
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+   *(Runs on `http://localhost:5173`)*
 
-Requires JDK 21, Maven 3.9+, Node 20+.
-
-## Project documentation
-
-See [docs/PROJECT_GUIDE.md](docs/PROJECT_GUIDE.md) for the architecture, API, data model, security behavior, local setup, and known configuration differences. Source-anchored architecture analysis artifacts are in `.github/modernize/rearchitecture/artifacts/`.
+## Dev Credentials
+* **Clerk Role:** `clerk` / `clerk-dev-password` *(Read, Create, Update)*
+* **Admin Role:** `admin` / `admin-dev-password` *(Full Access + Delete + Audit Logs)*
