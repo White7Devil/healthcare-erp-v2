@@ -82,3 +82,12 @@ export interface CreateAppointmentInput {
   appointmentDateTime: string;
   notes?: string;
 }
+
+export interface AuditLogEntry {
+  id: number;
+  action: string;
+  patientId?: number;
+  performedBy: string;
+  timestamp: string;
+  details: string;
+}

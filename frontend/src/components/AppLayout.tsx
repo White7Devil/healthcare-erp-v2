@@ -15,6 +15,7 @@ export default function AppLayout() {
           <nav className="flex gap-1" aria-label="Main">
             <NavLink to="/" end className={linkClass}>Dashboard</NavLink>
             <NavLink to="/patients" className={linkClass}>Patients</NavLink>
+            <NavLink to="/appointments">Appointments</NavLink>
           </nav>
         </div>
       </header>
