@@ -54,18 +54,12 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        // Patient & Audit rules
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/patients/audit-logs").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/v1/patients/**").hasAnyRole("CLERK", "ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/v1/patients/**").hasAnyRole("CLERK", "ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/v1/patients/**").hasAnyRole("CLERK", "ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/patients/**").hasRole("ADMIN")
-
-                        // 🚀 Appointment rules
-                        .requestMatchers(HttpMethod.GET, "/api/v1/appointments/**").hasAnyRole("CLERK", "ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/api/v1/appointments/**").hasAnyRole("CLERK", "ADMIN")
-                        .requestMatchers(HttpMethod.PATCH, "/api/v1/appointments/**").hasAnyRole("CLERK", "ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/appointments/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .httpBasic(Customizer.withDefaults());
@@ -76,15 +70,17 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        // Allow connections from your React development server ports
-        configuration.setAllowedOrigins(Arrays.asList("http://localhost:5173", "http://localhost:5174"));
+        configuration.setAllowedOriginPatterns(List.of(
+                "http://localhost:*",
+                "https://*.vercel.app"
+        ));
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "Accept"));
         configuration.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        // 🚀 FIXED: Register the configuration directly using a path pattern string mapping
         source.registerCorsConfiguration("/**", configuration);
         return source;
     }
+
 }
